@@ -45,14 +45,24 @@ const userIcon = divIcon({
   iconAnchor: [8, 8],
 });
 
-function Fit({ points, focus }: { points: [number, number][]; focus?: [number, number] | null }) {
+function Fit({
+  points,
+  focus,
+  zoom,
+  tick,
+}: {
+  points: [number, number][];
+  focus?: [number, number] | null;
+  zoom?: number;
+  tick?: number;
+}) {
   const map = useMap();
-  const signature = `${focus?.[0] ?? "x"}:${focus?.[1] ?? "x"}:${points.map((point) => point.join(",")).join(";")}`;
+  const signature = `${tick ?? 0}:${zoom ?? "auto"}:${focus?.[0] ?? "x"}:${focus?.[1] ?? "x"}:${points.map((point) => point.join(",")).join(";")}`;
   useEffect(() => {
     map.invalidateSize();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (focus) {
-      map.flyTo(focus, Math.max(map.getZoom(), 14), { duration: reduce ? 0 : 0.6 });
+      map.flyTo(focus, zoom ?? Math.max(map.getZoom(), 14), { duration: reduce ? 0 : 0.6 });
       return;
     }
     if (points.length === 0) return;
@@ -68,6 +78,7 @@ export function TownMap({
   selected,
   onSelect,
   user,
+  userTick,
   userLabel,
   readLabel,
   scrollWheel,
@@ -76,11 +87,13 @@ export function TownMap({
   selected?: string;
   onSelect?: (id: string) => void;
   user?: { lat: number; lng: number } | null;
+  userTick?: number;
   userLabel: string;
   readLabel: string;
   scrollWheel: boolean;
 }) {
-  const focus = points.find((point) => point.id === selected);
+  const pin = points.find((point) => point.id === selected);
+  const focus = pin ? ([pin.lat, pin.lng] as [number, number]) : user ? ([user.lat, user.lng] as [number, number]) : null;
   return (
     <MapContainer
       center={[35.2495, -112.19]}
@@ -94,7 +107,9 @@ export function TownMap({
       />
       <Fit
         points={points.map((point) => [point.lat, point.lng])}
-        focus={focus ? [focus.lat, focus.lng] : null}
+        focus={focus}
+        zoom={pin ? undefined : user ? 16 : undefined}
+        tick={userTick}
       />
       {points.map((point) => (
         <Marker

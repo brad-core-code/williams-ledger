@@ -7,6 +7,7 @@ export type TownMapProps = {
   selected?: string;
   onSelect?: (id: string) => void;
   user?: { lat: number; lng: number } | null;
+  userTick?: number;
   userLabel: string;
   readLabel: string;
   scrollWheel: boolean;

@@ -20,6 +20,7 @@ function MapPage() {
   const [selected, setSelected] = useState(story);
   const [filter, setFilter] = useState<"all" | "story" | "place">("all");
   const [user, setUser] = useState<{ lat: number; lng: number } | null>(null);
+  const [userTick, setUserTick] = useState(0);
   const [geo, setGeo] = useState<"idle" | "loading" | "denied" | "outside" | "here">("idle");
   const [home, setHome] = useState(0);
 
@@ -53,6 +54,7 @@ function MapPage() {
       (position) => {
         const next = { lat: position.coords.latitude, lng: position.coords.longitude };
         setUser(next);
+        setUserTick((value) => value + 1);
         setSelected("");
         setGeo(milesBetween(next.lat, next.lng, townCenter.lat, townCenter.lng) > 40 ? "outside" : "here");
       },
@@ -141,6 +143,7 @@ function MapPage() {
             selected={selected}
             onSelect={setSelected}
             user={user}
+            userTick={userTick}
             userLabel={t("youAreHere")}
             readLabel={t("readStory")}
             scrollWheel
