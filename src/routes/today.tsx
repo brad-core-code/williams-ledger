@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Sun } from "lucide-react";
 import { publicSrc } from "@/components/paper";
+import { WeatherBulletins } from "@/components/weather-bulletins";
 import { weatherKey } from "@/lib/format";
 
 export const Route = createFileRoute("/today")({
@@ -174,6 +175,7 @@ function TodayPage() {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 pt-6">
+        <WeatherBulletins variant="today" />
         <div className="grid gap-6 lg:grid-cols-12">
           <article id="news" className="lg:col-span-8">
             <img src={publicSrc("/photos/today-storm.jpg")} alt="Snow plows on a winter interstate before dawn" className="aspect-[16/9] w-full object-cover" />
