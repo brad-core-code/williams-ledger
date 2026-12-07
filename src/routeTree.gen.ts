@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as TodayRouteImport } from './routes/today'
 import { Route as SectionSectionRouteImport } from './routes/section.$section'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TodayRoute = TodayRouteImport.update({
+  id: '/today',
+  path: '/today',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SectionSectionRoute = SectionSectionRouteImport.update({
@@ -38,12 +44,14 @@ const StorySlugRoute = StorySlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/today': typeof TodayRoute
   '/section/$section': typeof SectionSectionRoute
   '/story/$slug': typeof StorySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/today': typeof TodayRoute
   '/section/$section': typeof SectionSectionRoute
   '/story/$slug': typeof StorySlugRoute
 }
@@ -51,20 +59,23 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/today': typeof TodayRoute
   '/section/$section': typeof SectionSectionRoute
   '/story/$slug': typeof StorySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/map' | '/section/$section' | '/story/$slug'
+  fullPaths: '/' | '/map' | '/today' | '/section/$section' | '/story/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/map' | '/section/$section' | '/story/$slug'
-  id: '__root__' | '/' | '/map' | '/section/$section' | '/story/$slug'
+  to: '/' | '/map' | '/today' | '/section/$section' | '/story/$slug'
+  id:
+    '__root__' | '/' | '/map' | '/today' | '/section/$section' | '/story/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MapRoute: typeof MapRoute
+  TodayRoute: typeof TodayRoute
   SectionSectionRoute: typeof SectionSectionRoute
   StorySlugRoute: typeof StorySlugRoute
 }
@@ -83,6 +94,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/today': {
+      id: '/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof TodayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/section/$section': {
@@ -105,6 +123,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MapRoute: MapRoute,
+  TodayRoute: TodayRoute,
   SectionSectionRoute: SectionSectionRoute,
   StorySlugRoute: StorySlugRoute,
 }

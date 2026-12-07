@@ -126,3 +126,15 @@ body:has(.map-shell) {
     transition-duration: 0.01ms !important;
   }
 }
+
+.today-page {
+  background: #fff;
+  color: #141414;
+  font-family: Barlow, "Noto Sans", system-ui, sans-serif;
+}
+.today-mast {
+  font-family: "Barlow Condensed", Barlow, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+}

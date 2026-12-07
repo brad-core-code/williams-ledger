@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { PreviewSwitch } from "@/components/preview-switch";
 import { I18nProvider } from "@/i18n/provider";
 import { PaperMissing, publicSrc } from "@/components/paper";
 import appCss from "../styles.css?url";
@@ -22,7 +23,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,560;0,6..72,650;1,6..72,450;1,6..72,560&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Noto+Serif:ital,wght@0,500;0,650;1,500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,560;0,6..72,650;1,6..72,450;1,6..72,560&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Noto+Serif:ital,wght@0,500;0,650;1,500&display=swap",
       },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: publicSrc("/__grok/manifest.webmanifest") },
@@ -39,6 +40,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <I18nProvider>
             <Outlet />
+            <PreviewSwitch />
           </I18nProvider>
         </AuthProvider>
         <Scripts />
