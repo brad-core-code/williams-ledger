@@ -33,49 +33,56 @@ function FrontPage() {
   return (
     <main className="min-h-dvh bg-paper text-ink">
       <SiteHeader />
-      <div className="mx-auto max-w-6xl px-4 pt-6">
-        <div className="lg:grid lg:grid-cols-12 lg:gap-8">
-          <article className="lg:col-span-8 lg:border-r lg:border-rule lg:pr-8">
-            {lead.image ? <Photo src={lead.image} alt={lead.imageAlt} caption={lead.caption} /> : null}
-            <div className="mt-4">
-              <Kicker section={lead.section} />
-              <h1 className="mt-2 font-serif text-4xl leading-tight sm:text-5xl">
-                <Link to="/story/$slug" params={{ slug: lead.slug }}>
-                  {lead.title}
-                </Link>
-              </h1>
-              <p className="mt-3 font-serif text-xl italic leading-snug text-ink">{lead.dek}</p>
-              <p className="mt-3 text-sm text-muted">
-                {t("by")} {lead.authorLabel}
-                <span className="px-2">·</span>
-                {formatShortDate(lead.date, lang.intl)}
-                <span className="px-2">·</span>
-                {t("minRead", { n: readMinutes(lead.body) })}
-              </p>
-              <p className="mt-4 text-lg leading-relaxed">{lead.body[0]}</p>
-              <Link to="/story/$slug" params={{ slug: lead.slug }} className="mt-3 inline-flex min-h-11 items-center font-semibold text-canyon">
-                {t("readStory")}
+      <div className="mx-auto max-w-6xl px-4">
+        <section className="border-b-4 border-ink lg:grid lg:grid-cols-12">
+          <article className="py-6 lg:col-span-5 lg:border-r lg:border-ink lg:pr-6">
+            <Kicker section={lead.section} />
+            <h1 className="mt-2 font-serif text-4xl leading-[1.05] sm:text-5xl">
+              <Link to="/story/$slug" params={{ slug: lead.slug }}>
+                {lead.title}
               </Link>
-            </div>
+            </h1>
+            <p className="mt-3 font-serif text-xl italic leading-snug">{lead.dek}</p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">
+              {t("by")} {lead.authorLabel}
+              <span className="px-2">·</span>
+              {formatShortDate(lead.date, lang.intl)}
+              <span className="px-2">·</span>
+              {t("minRead", { n: readMinutes(lead.body) })}
+            </p>
+            <p className="mt-4 text-lg leading-relaxed">
+              <span className="font-semibold tracking-wide">{t("dateline")} — </span>
+              {lead.body[0]}
+            </p>
+            <Link to="/story/$slug" params={{ slug: lead.slug }} className="mt-4 inline-flex min-h-11 items-center font-semibold text-canyon">
+              {t("readStory")}
+            </Link>
           </article>
-          <aside className="mt-8 lg:col-span-4 lg:mt-0">
-            <h2 className="border-b border-ink pb-2 font-sans text-xs font-semibold uppercase tracking-wide">{t("latest")}</h2>
-            <ul>
-              {rail.map((item) => (
-                <li key={item.slug} className="border-b border-rule py-4">
-                  <Link to="/story/$slug" params={{ slug: item.slug }} className="grid grid-cols-[1fr_5rem] gap-3">
-                    <span>
-                      <Kicker section={item.section} />
-                      <span className="mt-1 block font-serif text-xl leading-tight">{item.title}</span>
-                    </span>
-                    {item.image ? (
-                      <img src={publicSrc(item.image)} alt="" className="aspect-square h-20 w-20 object-cover" />
-                    ) : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <h2 className="mt-6 border-b border-ink pb-2 font-sans text-xs font-semibold uppercase tracking-wide">
+          <div className="lg:col-span-7 lg:py-6 lg:pl-6">
+            {lead.image ? <Photo src={lead.image} alt={lead.imageAlt} caption={lead.caption} /> : null}
+          </div>
+        </section>
+
+        <div className="lg:grid lg:grid-cols-12">
+          <div className="divide-y divide-rule border-b border-ink py-2 lg:col-span-8 lg:border-r lg:border-b-0 lg:border-ink lg:pr-6">
+            {photos.map((item) => (
+              <article key={item.slug} className="py-5">
+                <Link to="/story/$slug" params={{ slug: item.slug }} className="grid gap-4 sm:grid-cols-[11rem_1fr]">
+                  {item.image ? (
+                    <img src={publicSrc(item.image)} alt={item.imageAlt} className="aspect-[4/3] w-full object-cover" />
+                  ) : null}
+                  <span>
+                    <Kicker section={item.section} />
+                    <h2 className="mt-1 font-serif text-2xl leading-tight">{item.title}</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{item.dek}</p>
+                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">{item.place}</p>
+                  </span>
+                </Link>
+              </article>
+            ))}
+          </div>
+          <aside className="py-5 lg:col-span-4 lg:pl-6">
+            <h2 className="bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest text-paper">
               {t("comingUp")}
             </h2>
             <ul>
@@ -86,38 +93,37 @@ function FrontPage() {
                     <p className="text-xs font-semibold uppercase tracking-wide text-canyon">
                       {formatEventWhen(event.start, lang.intl)}
                     </p>
-                    <p className="font-serif text-lg leading-tight">{text.title}</p>
+                    <p className="font-serif text-xl leading-tight">{text.title}</p>
                     <p className="text-sm text-muted">{text.place}</p>
                   </li>
                 );
               })}
             </ul>
+            <h2 className="mt-6 bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest text-paper">
+              {t("latest")}
+            </h2>
+            <ul>
+              {rail.map((item) => (
+                <li key={item.slug} className="border-b border-rule py-3">
+                  <Link to="/story/$slug" params={{ slug: item.slug }}>
+                    <Kicker section={item.section} />
+                    <span className="mt-1 block font-serif text-xl leading-tight">{item.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </aside>
         </div>
 
-        <div className="mt-8 grid gap-8 border-t border-ink pt-6 md:grid-cols-3">
-          {photos.map((item) => (
-            <article key={item.slug}>
-              <Link to="/story/$slug" params={{ slug: item.slug }}>
-                {item.image ? <Photo src={item.image} alt={item.imageAlt} /> : null}
-                <div className="mt-3">
-                  <Kicker section={item.section} />
-                  <h2 className="mt-1 font-serif text-2xl leading-tight">{item.title}</h2>
-                  <p className="mt-2 text-sm text-muted">{item.place}</p>
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
-
-        <section className="mt-10 border-t border-ink pt-6">
+        <section className="mt-8 border-t-4 border-ink pt-4">
           <div className="mb-3 flex items-end justify-between gap-3">
             <h2 className="font-serif text-3xl">{t("onTheMap")}</h2>
             <Link to="/map" className="inline-flex min-h-11 items-center text-sm font-semibold text-canyon">
               {t("openMap")}
             </Link>
           </div>
-          <div className="h-80 border border-rule md:h-96">
+          <p className="mb-3 max-w-2xl text-sm text-muted">{t("mapIntro")}</p>
+          <div className="h-80 border border-ink md:h-[28rem]">
             <MapSlot points={points} userLabel={t("youAreHere")} readLabel={t("readStory")} scrollWheel={false} />
           </div>
         </section>

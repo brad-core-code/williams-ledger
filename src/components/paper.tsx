@@ -38,60 +38,64 @@ export function SiteHeader({ variant = "full" }: { variant?: "full" | "compact" 
 
   return (
     <header className="border-b border-ink bg-paper">
-      <div className="h-1 bg-canyon" />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
-        <WeatherChip />
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink"
-            aria-label={t("searchLabel")}
-            onClick={() => setSearchOpen((open) => !open)}
-          >
-            {searchOpen ? <X size={18} /> : <Search size={18} />}
-          </button>
-          <Popover.Root>
-            <Popover.Trigger
-              className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-ink"
-              aria-label={t("language")}
+      <div className="bg-ink text-paper">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
+          <WeatherChip />
+          <p className="hidden text-[11px] font-semibold uppercase tracking-widest text-paper/80 sm:block">
+            {t("edition")}
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center"
+              aria-label={t("searchLabel")}
+              onClick={() => setSearchOpen((open) => !open)}
             >
-              <Languages size={18} />
-              <span className="max-w-28 truncate">{lang.native}</span>
-              {translating ? <span className="text-muted">…</span> : null}
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content
-                align="end"
-                sideOffset={8}
-                className="z-50 w-72 border border-rule bg-paper-2 p-2"
+              {searchOpen ? <X size={18} /> : <Search size={18} />}
+            </button>
+            <Popover.Root>
+              <Popover.Trigger
+                className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium"
+                aria-label={t("language")}
               >
-                <input
-                  value={langQuery}
-                  onChange={(event) => setLangQuery(event.target.value)}
-                  placeholder={t("languageSearch")}
-                  aria-label={t("languageSearch")}
-                  className="min-h-11 w-full border-b border-rule bg-transparent px-2 text-ink outline-none"
-                />
-                <ul className="max-h-80 overflow-y-auto">
-                  {languageHits.map((language) => (
-                    <li key={language.code}>
-                      <button
-                        type="button"
-                        className="flex min-h-11 w-full items-center justify-between gap-3 px-2 text-left"
-                        onClick={() => setLang(language.code)}
-                      >
-                        <span className="font-serif text-lg leading-none">{language.native}</span>
-                        <span className="flex items-center gap-2 text-sm text-muted">
-                          {language.name}
-                          {language.code === lang.code ? <Check size={14} className="text-canyon" /> : null}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
+                <Languages size={18} />
+                <span className="max-w-28 truncate">{lang.native}</span>
+                {translating ? <span className="text-paper/70">…</span> : null}
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Content
+                  align="end"
+                  sideOffset={8}
+                  className="z-50 w-72 border border-rule bg-paper-2 p-2 text-ink"
+                >
+                  <input
+                    value={langQuery}
+                    onChange={(event) => setLangQuery(event.target.value)}
+                    placeholder={t("languageSearch")}
+                    aria-label={t("languageSearch")}
+                    className="min-h-11 w-full border-b border-rule bg-transparent px-2 text-ink outline-none"
+                  />
+                  <ul className="max-h-80 overflow-y-auto">
+                    {languageHits.map((language) => (
+                      <li key={language.code}>
+                        <button
+                          type="button"
+                          className="flex min-h-11 w-full items-center justify-between gap-3 px-2 text-left"
+                          onClick={() => setLang(language.code)}
+                        >
+                          <span className="font-serif text-lg leading-none">{language.native}</span>
+                          <span className="flex items-center gap-2 text-sm text-muted">
+                            {language.name}
+                            {language.code === lang.code ? <Check size={14} className="text-canyon" /> : null}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+          </div>
         </div>
       </div>
 
@@ -128,65 +132,68 @@ export function SiteHeader({ variant = "full" }: { variant?: "full" | "compact" 
         </div>
       ) : null}
 
-      <div className="mx-auto max-w-6xl px-4 pb-3 text-center">
+      <div className="mx-auto max-w-6xl px-4 pt-4 pb-3 text-center">
         {variant === "compact" ? (
           <Link to="/" className="font-serif text-3xl leading-none tracking-tight text-ink">
             The Williams Ledger
           </Link>
         ) : (
           <>
-            <p className="font-sans text-xs font-semibold uppercase tracking-mast text-canyon">{t("dateline")}</p>
-            <Link to="/" className="mt-1 block font-serif text-5xl leading-none tracking-tight text-ink sm:text-7xl">
+            <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.32em] text-canyon">{t("dateline")}</p>
+            <Link to="/" className="mt-1 block font-serif text-[2.75rem] leading-[0.9] tracking-tight text-ink sm:text-7xl md:text-8xl">
               The Williams Ledger
             </Link>
-            <p className="mt-2 font-serif text-lg italic text-ink">{t("tagline")}</p>
+            <p className="mt-2 font-serif text-lg italic text-ink sm:text-xl">{t("tagline")}</p>
           </>
         )}
-        <div className="mt-3 border-y-2 border-ink py-1">
-          <p className="text-xs uppercase tracking-wide text-muted sm:text-sm">
+        <div className="mt-3 flex items-center gap-3">
+          <span className="h-px flex-1 bg-ink" />
+          <p className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink sm:text-xs">
             {formatLongDate(editionDate, lang.intl)}
             <span className="px-2 text-canyon">·</span>
             {t("miles")}
           </p>
+          <span className="h-px flex-1 bg-ink" />
         </div>
       </div>
-      <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2" aria-label={t("edition")}>
-        <Link
-          to="/"
-          className={
-            "inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold uppercase tracking-wide " +
-            (pathname === "/" ? "text-canyon" : "text-ink")
-          }
-        >
-          {t("navFront")}
-        </Link>
-        {sections.map((section) => {
-          const href = `/section/${section}`;
-          return (
-            <Link
-              key={section}
-              to="/section/$section"
-              params={{ section }}
-              className={
-                "inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold uppercase tracking-wide " +
-                (pathname === href ? "text-canyon" : "text-ink")
-              }
-            >
-              {t(sectionLabelKey[section])}
-            </Link>
-          );
-        })}
-        <Link
-          to="/map"
-          className={
-            "inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold uppercase tracking-wide " +
-            (pathname === "/map" ? "text-canyon" : "text-ink")
-          }
-        >
-          {t("navMap")}
-        </Link>
+      <nav className="border-y-2 border-ink" aria-label={t("edition")}>
+        <div className="mx-auto flex max-w-6xl justify-start gap-0 overflow-x-auto px-2 sm:justify-center">
+          <Link
+            to="/"
+            className={
+              "inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold uppercase tracking-wide " +
+              (pathname === "/" ? "text-canyon" : "text-ink")
+            }
+          >
+            {t("navFront")}
+          </Link>
+          {sections.map((section) => {
+            const href = `/section/${section}`;
+            return (
+              <Link
+                key={section}
+                to="/section/$section"
+                params={{ section }}
+                className={
+                  "inline-flex min-h-11 shrink-0 items-center border-l border-rule px-3 text-[13px] font-semibold uppercase tracking-wide " +
+                  (pathname === href ? "text-canyon" : "text-ink")
+                }
+              >
+                {t(sectionLabelKey[section])}
+              </Link>
+            );
+          })}
+          <Link
+            to="/map"
+            className={
+              "inline-flex min-h-11 shrink-0 items-center border-l border-rule px-3 text-[13px] font-semibold uppercase tracking-wide " +
+              (pathname === "/map" ? "text-canyon" : "text-ink")
+            }
+          >
+            {t("navMap")}
+          </Link>
+        </div>
       </nav>
-      <p className="mx-auto max-w-6xl px-4 py-2 text-center text-sm text-muted">{t("specimen")}</p>
     </header>
   );
 }
@@ -223,13 +230,13 @@ function WeatherChip() {
     };
   }, []);
 
-  if (state === "loading") return <span className="min-h-11 text-sm tabular-nums text-muted">—</span>;
-  if (state === "off") return <span className="min-h-11 text-sm text-muted">{t("weatherUnavailable")}</span>;
+  if (state === "loading") return <span className="min-h-11 text-sm tabular-nums text-paper/70">—</span>;
+  if (state === "off") return <span className="min-h-11 text-sm text-paper/70">{t("weatherUnavailable")}</span>;
   return (
-    <p className="flex min-h-11 items-center gap-2 text-sm tabular-nums text-ink">
+    <p className="flex min-h-11 items-center gap-2 text-sm tabular-nums">
       <span className="font-semibold">{state.now}°</span>
       <span className="hidden sm:inline">{t(weatherKey(state.code))}</span>
-      <span className="hidden text-muted md:inline">
+      <span className="hidden text-paper/70 md:inline">
         {t("weatherHigh")} {state.high}° · {t("weatherLow")} {state.low}°
       </span>
     </p>
@@ -239,12 +246,25 @@ function WeatherChip() {
 export function SiteFooter() {
   const { t } = useEdition();
   return (
-    <footer className="mt-12 border-t border-ink">
-      <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted">
-        <p className="font-serif text-2xl text-ink">The Williams Ledger</p>
-        <p className="mt-2">{t("footerColophon")}</p>
+    <footer className="mt-12 border-t-4 border-ink">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr]">
+        <div>
+          <p className="font-serif text-3xl text-ink">The Williams Ledger</p>
+          <p className="mt-2 max-w-md text-sm text-muted">{t("footerColophon")}</p>
+          <p className="mt-3 text-sm text-muted">{t("specimen")}</p>
+        </div>
+        <nav className="flex flex-wrap content-start gap-x-4 gap-y-2 text-sm font-semibold uppercase tracking-wide" aria-label={t("edition")}>
+          {sections.map((section) => (
+            <Link key={section} to="/section/$section" params={{ section }} className="min-h-11 inline-flex items-center">
+              {t(sectionLabelKey[section])}
+            </Link>
+          ))}
+          <Link to="/map" className="inline-flex min-h-11 items-center text-canyon">
+            {t("navMap")}
+          </Link>
+        </nav>
       </div>
-      <div className="h-1 bg-canyon" />
+      <div className="h-2 bg-canyon" />
     </footer>
   );
 }
