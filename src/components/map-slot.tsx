@@ -10,6 +10,9 @@ export type TownMapProps = {
   userTick?: number;
   userLabel: string;
   readLabel: string;
+  directionsLabel?: string;
+  onDirections?: (id: string) => void;
+  route?: [number, number][] | null;
   scrollWheel: boolean;
 };
 

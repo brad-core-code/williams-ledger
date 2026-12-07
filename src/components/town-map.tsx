@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { divIcon, latLngBounds } from "leaflet";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 export type MapPoint = {
@@ -50,17 +50,24 @@ function Fit({
   focus,
   zoom,
   tick,
+  route,
 }: {
   points: [number, number][];
   focus?: [number, number] | null;
   zoom?: number;
   tick?: number;
+  route?: [number, number][] | null;
 }) {
   const map = useMap();
-  const signature = `${tick ?? 0}:${zoom ?? "auto"}:${focus?.[0] ?? "x"}:${focus?.[1] ?? "x"}:${points.map((point) => point.join(",")).join(";")}`;
+  const routeKey = route && route.length > 1 ? `${route.length}:${route[0].join(",")}:${route[route.length - 1].join(",")}` : "none";
+  const signature = `${tick ?? 0}:${zoom ?? "auto"}:${routeKey}:${focus?.[0] ?? "x"}:${focus?.[1] ?? "x"}:${points.map((point) => point.join(",")).join(";")}`;
   useEffect(() => {
     map.invalidateSize();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (route && route.length > 1) {
+      map.fitBounds(latLngBounds(route), { padding: [36, 36], animate: !reduce });
+      return;
+    }
     if (focus) {
       map.flyTo(focus, zoom ?? Math.max(map.getZoom(), 14), { duration: reduce ? 0 : 0.6 });
       return;
@@ -81,6 +88,9 @@ export function TownMap({
   userTick,
   userLabel,
   readLabel,
+  directionsLabel,
+  onDirections,
+  route,
   scrollWheel,
 }: {
   points: MapPoint[];
@@ -90,6 +100,9 @@ export function TownMap({
   userTick?: number;
   userLabel: string;
   readLabel: string;
+  directionsLabel?: string;
+  onDirections?: (id: string) => void;
+  route?: [number, number][] | null;
   scrollWheel: boolean;
 }) {
   const pin = points.find((point) => point.id === selected);
@@ -110,7 +123,11 @@ export function TownMap({
         focus={focus}
         zoom={pin ? undefined : user ? 16 : undefined}
         tick={userTick}
+        route={route}
       />
+      {route && route.length > 1 ? (
+        <Polyline positions={route} pathOptions={{ color: "#9c2b1a", weight: 5, opacity: 0.9 }} />
+      ) : null}
       {points.map((point) => (
         <Marker
           key={point.id}
@@ -134,6 +151,15 @@ export function TownMap({
               <Link to="/story/$slug" params={{ slug: point.slug }} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-canyon">
                 {readLabel}
               </Link>
+            ) : null}
+            {onDirections ? (
+              <button
+                type="button"
+                className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-canyon"
+                onClick={() => onDirections(point.id)}
+              >
+                {directionsLabel}
+              </button>
             ) : null}
           </Popup>
         </Marker>

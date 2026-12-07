@@ -27,6 +27,13 @@ export const enUi: Record<string, string> = {
   locating: "Finding you…",
   locateDenied: "Location is blocked in this browser. You can still browse every pin.",
   locateOutside: "You are outside the usual coverage area. The map followed you anyway.",
+  directions: "Directions",
+  directing: "Getting the route…",
+  directionsNeedPin: "Pick a story or a place first.",
+  directionsFailed: "The route didn’t load. You can still open it in maps.",
+  directionsSummary: "{min} min · {miles} miles by car",
+  openInMaps: "Open in maps",
+  clearRoute: "Clear route",
   backToTown: "Back to Williams",
   mapTitle: "Where the edition happened",
   mapIntro:
