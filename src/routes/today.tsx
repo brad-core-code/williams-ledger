@@ -5,6 +5,9 @@ import { publicSrc } from "@/components/paper";
 import { weatherKey } from "@/lib/format";
 
 export const Route = createFileRoute("/today")({
+  head: () => ({
+    meta: [{ title: "Williams Today" }],
+  }),
   component: TodayPage,
 });
 
@@ -148,7 +151,7 @@ function TodayPage() {
           <p className="hidden text-xs font-semibold text-neutral-500 sm:block">Monday, December 7, 2026</p>
           <div className="flex items-center gap-2">
             <span className="h-8 w-8 rounded-full bg-[#1665d8]" aria-hidden="true" />
-            <p className="today-mast text-5xl text-neutral-950 sm:text-6xl">USA TODAY</p>
+            <p className="today-mast text-4xl text-neutral-950 sm:text-6xl">WILLIAMS TODAY</p>
           </div>
           <button type="button" className="min-h-11 bg-[#1665d8] px-4 text-sm font-bold text-white">
             Subscribe
@@ -286,8 +289,8 @@ function TodayPage() {
 
       <footer className="mt-12 border-t border-neutral-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-neutral-500">
-          <p className="today-mast text-3xl text-neutral-950">USA TODAY</p>
-          <p>Layout study for preview. Not the real USA Today, and not affiliated with it.</p>
+          <p className="today-mast text-3xl text-neutral-950">WILLIAMS TODAY</p>
+          <p>Williams, Arizona. A specimen front for preview.</p>
         </div>
       </footer>
     </main>

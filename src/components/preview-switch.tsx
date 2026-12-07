@@ -23,7 +23,7 @@ export function PreviewSwitch() {
             (today ? "bg-[#1665d8] text-white" : "text-neutral-800")
           }
         >
-          USA Today
+          Williams Today
         </Link>
       </div>
     </div>
