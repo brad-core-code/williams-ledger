@@ -2,7 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { I18nProvider } from "@/i18n/provider";
-import { PaperMissing } from "@/components/paper";
+import { PaperMissing, publicSrc } from "@/components/paper";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "The Williams Ledger";
@@ -17,7 +17,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#9c2b1a" },
     ],
     links: [
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/svg+xml", href: publicSrc("/favicon.svg") },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -25,8 +25,8 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,560;0,6..72,650;1,6..72,450;1,6..72,560&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Noto+Serif:ital,wght@0,500;0,650;1,500&display=swap",
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+      { rel: "manifest", href: publicSrc("/__grok/manifest.webmanifest") },
+      { rel: "apple-touch-icon", href: publicSrc("/__grok/icon-180.png") },
     ],
   }),
   component: () => (

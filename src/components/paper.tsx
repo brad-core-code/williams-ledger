@@ -249,6 +249,12 @@ export function SiteFooter() {
   );
 }
 
+export function publicSrc(path: string) {
+  const base = import.meta.env.BASE_URL || "/";
+  if (!path.startsWith("/")) return path;
+  return `${base}${path.slice(1)}`;
+}
+
 export function Kicker({ section }: { section: keyof typeof sectionLabelKey }) {
   const { t } = useEdition();
   return (
@@ -268,7 +274,7 @@ export function Photo({
   const { t } = useEdition();
   return (
     <figure>
-      <img src={src} alt={alt} width={16} height={9} className="aspect-video w-full object-cover" />
+      <img src={publicSrc(src)} alt={alt} width={16} height={9} className="aspect-video w-full object-cover" />
       {caption ? (
         <figcaption className="mt-2 flex flex-wrap gap-x-3 text-sm">
           <span className="font-serif italic text-ink">{caption}</span>

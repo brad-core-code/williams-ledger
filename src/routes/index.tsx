@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articleBySlug, events, frontLayout, places, sectionLabelKey } from "@/data/edition";
-import { Kicker, Photo, SiteFooter, SiteHeader } from "@/components/paper";
+import { Kicker, Photo, SiteFooter, SiteHeader, publicSrc } from "@/components/paper";
 import { MapSlot } from "@/components/map-slot";
 import { useEdition } from "@/i18n/provider";
 import { formatEventWhen, formatShortDate, readMinutes } from "@/lib/format";
@@ -69,7 +69,7 @@ function FrontPage() {
                       <span className="mt-1 block font-serif text-xl leading-tight">{item.title}</span>
                     </span>
                     {item.image ? (
-                      <img src={item.image} alt="" className="aspect-square h-20 w-20 object-cover" />
+                      <img src={publicSrc(item.image)} alt="" className="aspect-square h-20 w-20 object-cover" />
                     ) : null}
                   </Link>
                 </li>
