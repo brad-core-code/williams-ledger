@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import * as Popover from "@radix-ui/react-popover";
-import { Check, Languages, Search, X } from "lucide-react";
+import { Check, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Languages, Search, Sun, X } from "lucide-react";
 import { editionDate, sectionLabelKey } from "@/data/edition";
 import { languages } from "@/i18n/languages";
 import { useEdition } from "@/i18n/provider";
@@ -240,6 +240,165 @@ function WeatherChip() {
         {t("weatherHigh")} {state.high}° · {t("weatherLow")} {state.low}°
       </span>
     </p>
+  );
+}
+
+function WeatherMark({ code, size = 18 }: { code: number; size?: number }) {
+  if (code === 0) return <Sun size={size} />;
+  if (code <= 2) return <CloudSun size={size} />;
+  if (code === 45 || code === 48) return <CloudFog size={size} />;
+  if (code >= 95) return <CloudLightning size={size} />;
+  if (code >= 71 && code <= 77) return <CloudSnow size={size} />;
+  if (code >= 51) return <CloudRain size={size} />;
+  return <Cloud size={size} />;
+}
+
+function phoenixHourStamp() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Phoenix",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}`;
+}
+
+function clockLabel(iso: string, locale: string) {
+  const [hour, minute] = (iso.split("T")[1] ?? "00:00").split(":").map(Number);
+  return new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2020, 0, 1, hour, minute)));
+}
+
+function dayLabel(isoDate: string, locale: string, today: string, todayLabel: string) {
+  if (isoDate === today) return todayLabel;
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
+type FrontForecast = {
+  now: number;
+  feels: number;
+  wind: number;
+  code: number;
+  high: number;
+  low: number;
+  hours: { time: string; temp: number; code: number }[];
+  days: { date: string; high: number; low: number; code: number }[];
+};
+
+export function FrontWeather() {
+  const { t, lang } = useEdition();
+  const [state, setState] = useState<"loading" | "off" | FrontForecast>("loading");
+
+  useEffect(() => {
+    let alive = true;
+    const url =
+      "https://api.open-meteo.com/v1/forecast?latitude=35.2495&longitude=-112.191&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America/Phoenix&forecast_days=5";
+    void fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      })
+      .then((data) => {
+        if (!alive) return;
+        const stamp = phoenixHourStamp();
+        const hours = (data.hourly.time as string[])
+          .map((time: string, index: number) => ({
+            time,
+            temp: Math.round(data.hourly.temperature_2m[index]),
+            code: data.hourly.weather_code[index] as number,
+          }))
+          .filter((hour) => hour.time.slice(0, 13) >= stamp)
+          .slice(0, 8);
+        const today = stamp.slice(0, 10);
+        setState({
+          now: Math.round(data.current.temperature_2m),
+          feels: Math.round(data.current.apparent_temperature),
+          wind: Math.round(data.current.wind_speed_10m),
+          code: data.current.weather_code,
+          high: Math.round(data.daily.temperature_2m_max[0]),
+          low: Math.round(data.daily.temperature_2m_min[0]),
+          hours,
+          days: (data.daily.time as string[]).slice(0, 5).map((date: string, index: number) => ({
+            date,
+            high: Math.round(data.daily.temperature_2m_max[index]),
+            low: Math.round(data.daily.temperature_2m_min[index]),
+            code: data.daily.weather_code[index] as number,
+          })),
+        });
+        void today;
+      })
+      .catch(() => {
+        if (alive) setState("off");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (state === "loading") {
+    return <section className="min-h-28 border-b-4 border-ink" aria-hidden="true" />;
+  }
+  if (state === "off") {
+    return (
+      <section className="border-b-4 border-ink py-4 text-sm text-muted">{t("weatherUnavailable")}</section>
+    );
+  }
+  const today = phoenixHourStamp().slice(0, 10);
+  return (
+    <section className="border-b-4 border-ink py-5" aria-label={t("weatherLocal")}>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-canyon">{t("weatherLocal")}</p>
+          <div className="mt-1 flex items-end gap-4">
+            <p className="font-serif text-7xl leading-none tabular-nums sm:text-8xl">{state.now}°</p>
+            <div className="pb-1">
+              <p className="flex items-center gap-2 text-lg">
+                <WeatherMark code={state.code} size={22} />
+                {t(weatherKey(state.code))}
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {t("weatherFeels")} {state.feels}°
+                <span className="px-2">·</span>
+                {t("weatherWind")} {state.wind} mph
+              </p>
+              <p className="mt-1 text-sm font-semibold tabular-nums">
+                {t("weatherHigh")} {state.high}°
+                <span className="px-2 text-muted">·</span>
+                {t("weatherLow")} {state.low}°
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-8">
+        {state.hours.map((hour) => (
+          <div key={hour.time} className="border-t border-ink pt-2 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{clockLabel(hour.time, lang.intl)}</p>
+            <p className="my-1 flex justify-center text-ink">
+              <WeatherMark code={hour.code} />
+            </p>
+            <p className="font-semibold tabular-nums">{hour.temp}°</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 grid grid-cols-5 border-t border-ink">
+        {state.days.map((day) => (
+          <div key={day.date} className="border-l border-rule px-1 py-3 text-center first:border-l-0">
+            <p className="text-xs font-semibold uppercase tracking-wide">{dayLabel(day.date, lang.intl, today, t("weatherToday"))}</p>
+            <p className="my-1 flex justify-center">
+              <WeatherMark code={day.code} />
+            </p>
+            <p className="text-sm tabular-nums">
+              <span className="font-semibold">{day.high}°</span>
+              <span className="text-muted"> {day.low}°</span>
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

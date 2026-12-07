@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articleBySlug, events, frontLayout, places, sectionLabelKey } from "@/data/edition";
-import { Kicker, Photo, SiteFooter, SiteHeader, publicSrc } from "@/components/paper";
+import { FrontWeather, Kicker, Photo, SiteFooter, SiteHeader, publicSrc } from "@/components/paper";
 import { MapSlot } from "@/components/map-slot";
 import { useEdition } from "@/i18n/provider";
 import { formatEventWhen, formatShortDate, readMinutes } from "@/lib/format";
@@ -34,6 +34,7 @@ function FrontPage() {
     <main className="min-h-dvh bg-paper text-ink">
       <SiteHeader />
       <div className="mx-auto max-w-6xl px-4">
+        <FrontWeather />
         <section className="border-b-4 border-ink lg:grid lg:grid-cols-12">
           <article className="py-6 lg:col-span-5 lg:border-r lg:border-ink lg:pr-6">
             <Kicker section={lead.section} />
