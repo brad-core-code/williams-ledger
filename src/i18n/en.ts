@@ -63,4 +63,5 @@ export const enUi: Record<string, string> = {
   emptySection: "No stories in this section today.",
   authorBoard: "The Editorial Board",
   mapLoading: "Mapping Williams…",
+  mapFailed: "The map didn’t load. Refresh the page.",
 };

@@ -16,15 +16,29 @@ export function MapSlot(props: TownMapProps) {
   const { t } = useI18n();
   const [Comp, setComp] = useState<ComponentType<TownMapProps> | null>(null);
 
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let alive = true;
-    void import("@/components/town-map").then((mod) => {
-      if (alive) setComp(() => mod.TownMap);
-    });
+    void import("@/components/town-map")
+      .then((mod) => {
+        if (alive) setComp(() => mod.TownMap);
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
     return () => {
       alive = false;
     };
   }, []);
+
+  if (failed) {
+    return (
+      <div className="flex h-full min-h-64 items-center justify-center bg-map px-4 text-center text-sm text-muted">
+        {t("mapFailed")}
+      </div>
+    );
+  }
 
   if (!Comp) {
     return (

@@ -49,6 +49,7 @@ function Fit({ points, focus }: { points: [number, number][]; focus?: [number, n
   const map = useMap();
   const signature = `${focus?.[0] ?? "x"}:${focus?.[1] ?? "x"}:${points.map((point) => point.join(",")).join(";")}`;
   useEffect(() => {
+    map.invalidateSize();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (focus) {
       map.flyTo(focus, Math.max(map.getZoom(), 14), { duration: reduce ? 0 : 0.6 });
@@ -56,6 +57,8 @@ function Fit({ points, focus }: { points: [number, number][]; focus?: [number, n
     }
     if (points.length === 0) return;
     map.fitBounds(latLngBounds(points), { padding: [28, 28] });
+    const timer = window.setTimeout(() => map.invalidateSize(), 200);
+    return () => window.clearTimeout(timer);
   }, [map, signature]);
   return null;
 }

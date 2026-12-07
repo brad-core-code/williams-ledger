@@ -150,6 +150,7 @@ const pagesBase = "/williams-ledger";
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
   base: pages ? `${pagesBase}/` : "/",
+  build: pages ? { modulePreload: false } : undefined,
   server: {
     host: "0.0.0.0",
     port: 8080,
