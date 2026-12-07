@@ -1,0 +1,132 @@
+import { useEffect } from "react";
+import { Link } from "@tanstack/react-router";
+import { divIcon, latLngBounds } from "leaflet";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+
+export type MapPoint = {
+  id: string;
+  kind: "story" | "place";
+  lat: number;
+  lng: number;
+  title: string;
+  detail: string;
+  kicker?: string;
+  slug?: string;
+};
+
+const storyIcon = divIcon({
+  className: "pin pin-story",
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+  popupAnchor: [0, -10],
+});
+const storyActive = divIcon({
+  className: "pin pin-story pin-active",
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+  popupAnchor: [0, -12],
+});
+const placeIcon = divIcon({
+  className: "pin pin-place",
+  iconSize: [12, 12],
+  iconAnchor: [6, 6],
+  popupAnchor: [0, -8],
+});
+const placeActive = divIcon({
+  className: "pin pin-place pin-active",
+  iconSize: [14, 14],
+  iconAnchor: [7, 7],
+  popupAnchor: [0, -10],
+});
+const userIcon = divIcon({
+  className: "pin pin-user",
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+});
+
+function Fit({ points, focus }: { points: [number, number][]; focus?: [number, number] | null }) {
+  const map = useMap();
+  const signature = `${focus?.[0] ?? "x"}:${focus?.[1] ?? "x"}:${points.map((point) => point.join(",")).join(";")}`;
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (focus) {
+      map.flyTo(focus, Math.max(map.getZoom(), 14), { duration: reduce ? 0 : 0.6 });
+      return;
+    }
+    if (points.length === 0) return;
+    map.fitBounds(latLngBounds(points), { padding: [28, 28] });
+  }, [map, signature]);
+  return null;
+}
+
+export function TownMap({
+  points,
+  selected,
+  onSelect,
+  user,
+  userLabel,
+  readLabel,
+  scrollWheel,
+}: {
+  points: MapPoint[];
+  selected?: string;
+  onSelect?: (id: string) => void;
+  user?: { lat: number; lng: number } | null;
+  userLabel: string;
+  readLabel: string;
+  scrollWheel: boolean;
+}) {
+  const focus = points.find((point) => point.id === selected);
+  return (
+    <MapContainer
+      center={[35.2495, -112.19]}
+      zoom={13}
+      scrollWheelZoom={scrollWheel}
+      className="h-full w-full"
+    >
+      <TileLayer
+        attribution='&copy; OpenStreetMap &copy; CARTO'
+        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+      />
+      <Fit
+        points={points.map((point) => [point.lat, point.lng])}
+        focus={focus ? [focus.lat, focus.lng] : null}
+      />
+      {points.map((point) => (
+        <Marker
+          key={point.id}
+          position={[point.lat, point.lng]}
+          icon={
+            point.kind === "story"
+              ? point.id === selected
+                ? storyActive
+                : storyIcon
+              : point.id === selected
+                ? placeActive
+                : placeIcon
+          }
+          eventHandlers={{ click: () => onSelect?.(point.id) }}
+        >
+          <Popup>
+            {point.kicker ? <p className="text-xs font-semibold uppercase tracking-wide text-canyon">{point.kicker}</p> : null}
+            <p className="font-serif text-lg leading-tight text-ink">{point.title}</p>
+            <p className="mt-1 text-sm text-muted">{point.detail}</p>
+            {point.slug ? (
+              <Link to="/story/$slug" params={{ slug: point.slug }} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-canyon">
+                {readLabel}
+              </Link>
+            ) : null}
+          </Popup>
+        </Marker>
+      ))}
+      {user ? (
+        <Marker position={[user.lat, user.lng]} icon={userIcon}>
+          <Popup>
+            <p className="font-serif text-lg text-ink">{userLabel}</p>
+          </Popup>
+        </Marker>
+      ) : null}
+    </MapContainer>
+  );
+}

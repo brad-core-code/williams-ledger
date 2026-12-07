@@ -1,0 +1,35 @@
+import { useEffect, useState, type ComponentType } from "react";
+import { useI18n } from "@/i18n/provider";
+import type { MapPoint } from "@/components/town-map";
+
+export type TownMapProps = {
+  points: MapPoint[];
+  selected?: string;
+  onSelect?: (id: string) => void;
+  user?: { lat: number; lng: number } | null;
+  userLabel: string;
+  readLabel: string;
+  scrollWheel: boolean;
+};
+
+export function MapSlot(props: TownMapProps) {
+  const { t } = useI18n();
+  const [Comp, setComp] = useState<ComponentType<TownMapProps> | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void import("@/components/town-map").then((mod) => {
+      if (alive) setComp(() => mod.TownMap);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (!Comp) {
+    return (
+      <div className="flex h-full min-h-64 items-center justify-center bg-map text-sm text-muted">{t("mapLoading")}</div>
+    );
+  }
+  return <Comp {...props} />;
+}

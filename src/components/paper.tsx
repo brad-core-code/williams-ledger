@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import * as Popover from "@radix-ui/react-popover";
+import { Check, Languages, Search, X } from "lucide-react";
+import { editionDate, sectionLabelKey } from "@/data/edition";
+import { languages } from "@/i18n/languages";
+import { useEdition } from "@/i18n/provider";
+import { formatLongDate, weatherKey } from "@/lib/format";
+
+const sections = ["town", "business", "route66", "trails", "sports", "opinion"] as const;
+
+export function SiteHeader({ variant = "full" }: { variant?: "full" | "compact" }) {
+  const { t, lang, setLang, translating, articles } = useEdition();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [langQuery, setLangQuery] = useState("");
+
+  const hits = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return articles.slice(0, 6);
+    return articles
+      .filter((article) =>
+        [article.title, article.dek, article.place, article.body.join(" ")].join(" ").toLowerCase().includes(needle),
+      )
+      .slice(0, 8);
+  }, [articles, query]);
+
+  const languageHits = languages.filter((language) => {
+    const needle = langQuery.trim().toLowerCase();
+    if (!needle) return true;
+    return (
+      language.native.toLowerCase().includes(needle) ||
+      language.name.toLowerCase().includes(needle) ||
+      language.code.toLowerCase().includes(needle)
+    );
+  });
+
+  return (
+    <header className="border-b border-ink bg-paper">
+      <div className="h-1 bg-canyon" />
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+        <WeatherChip />
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink"
+            aria-label={t("searchLabel")}
+            onClick={() => setSearchOpen((open) => !open)}
+          >
+            {searchOpen ? <X size={18} /> : <Search size={18} />}
+          </button>
+          <Popover.Root>
+            <Popover.Trigger
+              className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-ink"
+              aria-label={t("language")}
+            >
+              <Languages size={18} />
+              <span className="max-w-28 truncate">{lang.native}</span>
+              {translating ? <span className="text-muted">…</span> : null}
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                align="end"
+                sideOffset={8}
+                className="z-50 w-72 border border-rule bg-paper-2 p-2"
+              >
+                <input
+                  value={langQuery}
+                  onChange={(event) => setLangQuery(event.target.value)}
+                  placeholder={t("languageSearch")}
+                  aria-label={t("languageSearch")}
+                  className="min-h-11 w-full border-b border-rule bg-transparent px-2 text-ink outline-none"
+                />
+                <ul className="max-h-80 overflow-y-auto">
+                  {languageHits.map((language) => (
+                    <li key={language.code}>
+                      <button
+                        type="button"
+                        className="flex min-h-11 w-full items-center justify-between gap-3 px-2 text-left"
+                        onClick={() => setLang(language.code)}
+                      >
+                        <span className="font-serif text-lg leading-none">{language.native}</span>
+                        <span className="flex items-center gap-2 text-sm text-muted">
+                          {language.name}
+                          {language.code === lang.code ? <Check size={14} className="text-canyon" /> : null}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        </div>
+      </div>
+
+      {searchOpen ? (
+        <div className="border-t border-rule">
+          <div className="mx-auto max-w-6xl px-4 py-2">
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder")}
+              className="min-h-11 w-full bg-transparent font-serif text-xl text-ink outline-none"
+            />
+            <ul>
+              {hits.length === 0 ? <li className="py-3 text-muted">{t("searchEmpty")}</li> : null}
+              {hits.map((article) => (
+                <li key={article.slug} className="border-t border-rule">
+                  <Link
+                    to="/story/$slug"
+                    params={{ slug: article.slug }}
+                    className="block py-3"
+                    onClick={() => setSearchOpen(false)}
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wide text-canyon">
+                      {t(sectionLabelKey[article.section])}
+                    </span>
+                    <span className="mt-1 block font-serif text-xl leading-tight">{article.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="mx-auto max-w-6xl px-4 pb-3 text-center">
+        {variant === "compact" ? (
+          <Link to="/" className="font-serif text-3xl leading-none tracking-tight text-ink">
+            The Williams Ledger
+          </Link>
+        ) : (
+          <>
+            <p className="font-sans text-xs font-semibold uppercase tracking-mast text-canyon">{t("dateline")}</p>
+            <Link to="/" className="mt-1 block font-serif text-5xl leading-none tracking-tight text-ink sm:text-7xl">
+              The Williams Ledger
+            </Link>
+            <p className="mt-2 font-serif text-lg italic text-ink">{t("tagline")}</p>
+          </>
+        )}
+        <div className="mt-3 border-y-2 border-ink py-1">
+          <p className="text-xs uppercase tracking-wide text-muted sm:text-sm">
+            {formatLongDate(editionDate, lang.intl)}
+            <span className="px-2 text-canyon">·</span>
+            {t("miles")}
+          </p>
+        </div>
+      </div>
+      <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2" aria-label={t("edition")}>
+        <Link
+          to="/"
+          className={
+            "inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold uppercase tracking-wide " +
+            (pathname === "/" ? "text-canyon" : "text-ink")
+          }
+        >
+          {t("navFront")}
+        </Link>
+        {sections.map((section) => {
+          const href = `/section/${section}`;
+          return (
+            <Link
+              key={section}
+              to="/section/$section"
+              params={{ section }}
+              className={
+                "inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold uppercase tracking-wide " +
+                (pathname === href ? "text-canyon" : "text-ink")
+              }
+            >
+              {t(sectionLabelKey[section])}
+            </Link>
+          );
+        })}
+        <Link
+          to="/map"
+          className={
+            "inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold uppercase tracking-wide " +
+            (pathname === "/map" ? "text-canyon" : "text-ink")
+          }
+        >
+          {t("navMap")}
+        </Link>
+      </nav>
+      <p className="mx-auto max-w-6xl px-4 py-2 text-center text-sm text-muted">{t("specimen")}</p>
+    </header>
+  );
+}
+
+function WeatherChip() {
+  const { t } = useEdition();
+  const [state, setState] = useState<"loading" | "off" | { now: number; high: number; low: number; code: number }>(
+    "loading",
+  );
+
+  useEffect(() => {
+    let alive = true;
+    const url =
+      "https://api.open-meteo.com/v1/forecast?latitude=35.2495&longitude=-112.191&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America/Phoenix&forecast_days=1";
+    void fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      })
+      .then((data) => {
+        if (!alive) return;
+        setState({
+          now: Math.round(data.current.temperature_2m),
+          high: Math.round(data.daily.temperature_2m_max[0]),
+          low: Math.round(data.daily.temperature_2m_min[0]),
+          code: data.current.weather_code,
+        });
+      })
+      .catch(() => {
+        if (alive) setState("off");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (state === "loading") return <span className="min-h-11 text-sm tabular-nums text-muted">—</span>;
+  if (state === "off") return <span className="min-h-11 text-sm text-muted">{t("weatherUnavailable")}</span>;
+  return (
+    <p className="flex min-h-11 items-center gap-2 text-sm tabular-nums text-ink">
+      <span className="font-semibold">{state.now}°</span>
+      <span className="hidden sm:inline">{t(weatherKey(state.code))}</span>
+      <span className="hidden text-muted md:inline">
+        {t("weatherHigh")} {state.high}° · {t("weatherLow")} {state.low}°
+      </span>
+    </p>
+  );
+}
+
+export function SiteFooter() {
+  const { t } = useEdition();
+  return (
+    <footer className="mt-12 border-t border-ink">
+      <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted">
+        <p className="font-serif text-2xl text-ink">The Williams Ledger</p>
+        <p className="mt-2">{t("footerColophon")}</p>
+      </div>
+      <div className="h-1 bg-canyon" />
+    </footer>
+  );
+}
+
+export function Kicker({ section }: { section: keyof typeof sectionLabelKey }) {
+  const { t } = useEdition();
+  return (
+    <p className="text-xs font-semibold uppercase tracking-wide text-canyon">{t(sectionLabelKey[section])}</p>
+  );
+}
+
+export function Photo({
+  src,
+  alt,
+  caption,
+}: {
+  src: string;
+  alt: string;
+  caption?: string;
+}) {
+  const { t } = useEdition();
+  return (
+    <figure>
+      <img src={src} alt={alt} width={16} height={9} className="aspect-video w-full object-cover" />
+      {caption ? (
+        <figcaption className="mt-2 flex flex-wrap gap-x-3 text-sm">
+          <span className="font-serif italic text-ink">{caption}</span>
+          <span className="text-muted">{t("photoCredit")}</span>
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+export function PaperMissing() {
+  const { t } = useEdition();
+  return (
+    <main className="min-h-dvh bg-paper text-ink">
+      <SiteHeader variant="compact" />
+      <div className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="font-serif text-4xl">{t("notFoundTitle")}</h1>
+        <p className="mt-3 text-muted">{t("notFoundBody")}</p>
+        <Link to="/" className="mt-6 inline-flex min-h-11 items-center text-canyon">
+          {t("backFront")}
+        </Link>
+      </div>
+    </main>
+  );
+}
+
